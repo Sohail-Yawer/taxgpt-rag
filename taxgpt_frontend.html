@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaxGPT — by Taxilya</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #080808;
+    --surface:   #111111;
+    --surface2:  #181818;
+    --border:    rgba(255,255,255,0.07);
+    --red:       #e8380d;
+    --orange:    #f97316;
+    --grad:      linear-gradient(135deg, #e8380d, #f97316);
+    --text:      rgba(255,255,255,0.88);
+    --muted:     rgba(255,255,255,0.38);
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8,8,8,0.95);
+    backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--font-head);
+    font-size: 18px; font-weight: 600; color: #fff;
+  }
+
+  .brand-icon {
+    width: 32px; height: 32px;
+    background: var(--grad);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: #fff;
+  }
+
+  .nav-badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    border: 1px solid rgba(232,56,13,0.3);
+    color: var(--orange);
+    background: rgba(232,56,13,0.08);
+    font-family: var(--font-body);
+    font-weight: 400;
+  }
+
+  .nav-right {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .lang-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: var(--font-body);
+    cursor: pointer;
+    outline: none;
+  }
+
+  .status-pill {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--muted);
+  }
+
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 6px #4ade80;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    max-width: 800px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ── WELCOME ── */
+  .welcome {
+    text-align: center;
+    padding: 60px 0 40px;
+  }
+
+  .welcome-icon {
+    width: 56px; height: 56px;
+    background: var(--grad);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin: 0 auto 20px;
+    box-shadow: 0 8px 32px rgba(232,56,13,0.3);
+  }
+
+  .welcome h1 {
+    font-family: var(--font-head);
+    font-size: 28px; font-weight: 700;
+    color: #fff; margin-bottom: 8px;
+  }
+
+  .welcome p {
+    font-size: 14px; color: var(--muted);
+    line-height: 1.6; max-width: 420px; margin: 0 auto 28px;
+  }
+
+  .chips {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center;
+  }
+
+  .chip {
+    font-size: 12px;
+    padding: 7px 14px;
+    border-radius: 99px;
+    border: 1px solid rgba(232,56,13,0.25);
+    color: rgba(232,56,13,0.8);
+    background: rgba(232,56,13,0.05);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: var(--font-body);
+  }
+
+  .chip:hover {
+    background: rgba(232,56,13,0.12);
+    border-color: rgba(232,56,13,0.5);
+    color: var(--orange);
+  }
+
+  /* ── MESSAGES ── */
+  .messages {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px 0;
+    min-height: 0;
+  }
+
+  .msg {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    animation: fadeUp 0.25s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user { flex-direction: row-reverse; }
+
+  .msg-av {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+    flex-shrink: 0; margin-top: 2px;
+  }
+
+  .msg-av.bot { background: var(--grad); color: #fff; }
+  .msg-av.user {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .msg-content { max-width: 85%; }
+
+  .msg-bubble {
+    font-size: 13.5px;
+    line-height: 1.65;
+    padding: 12px 16px;
+    border-radius: 16px;
+  }
+
+  .msg-bubble.bot {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+  }
+
+  .msg-bubble.user {
+    background: var(--red);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg.user .msg-bubble { margin-left: auto; }
+
+  .sources {
+    margin-top: 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface2);
+  }
+
+  .sources-hdr {
+    padding: 7px 12px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 5px;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+
+  .source-row {
+    padding: 7px 12px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11.5px; color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .source-row:last-child { border-bottom: none; }
+
+  .sdot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .sdot.pdf { background: #378ADD; }
+  .sdot.md  { background: #1D9E75; }
+
+  .source-name { color: rgba(255,255,255,0.6); font-weight: 500; }
+  .source-pg   { margin-left: auto; font-size: 10px; color: rgba(255,255,255,0.2); }
+
+  .escalation-warn {
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(249,115,22,0.08);
+    border: 1px solid rgba(249,115,22,0.2);
+    font-size: 11.5px;
+    color: var(--orange);
+    line-height: 1.5;
+  }
+
+  /* ── TYPING ── */
+  .typing-bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex; gap: 5px; align-items: center;
+  }
+
+  .td {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--muted);
+    animation: tb 1.2s infinite;
+  }
+  .td:nth-child(2) { animation-delay: 0.2s; }
+  .td:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes tb { 0%,80%,100%{opacity:0.2} 40%{opacity:0.9} }
+
+  /* ── INPUT ── */
+  .input-wrap {
+    padding: 16px 0 24px;
+    position: sticky; bottom: 0;
+    background: linear-gradient(to top, var(--bg) 80%, transparent);
+  }
+
+  .input-box {
+    display: flex; gap: 10px; align-items: flex-end;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 12px 12px 18px;
+    transition: border-color 0.15s;
+  }
+
+  .input-box:focus-within {
+    border-color: rgba(232,56,13,0.4);
+    box-shadow: 0 0 0 3px rgba(232,56,13,0.06);
+  }
+
+  textarea {
+    flex: 1;
+    background: transparent;
+    border: none; outline: none;
+    color: var(--text);
+    font-size: 13.5px;
+    font-family: var(--font-body);
+    resize: none;
+    line-height: 1.5;
+    max-height: 120px;
+    min-height: 22px;
+    height: 22px;
+  }
+
+  textarea::placeholder { color: var(--muted); }
+
+  .send-btn {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--grad);
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .send-btn:hover { opacity: 0.88; transform: scale(1.04); }
+  .send-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+  .send-btn svg {
+    width: 15px; height: 15px;
+    fill: none; stroke: #fff;
+    stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .input-footer {
+    text-align: center;
+    font-size: 11px; color: rgba(255,255,255,0.18);
+    margin-top: 8px;
+  }
+
+  .input-footer b { color: rgba(232,56,13,0.45); font-weight: 400; }
+
+  /* ── API CONFIG BANNER ── */
+  .api-banner {
+    background: rgba(232,56,13,0.07);
+    border: 1px solid rgba(232,56,13,0.2);
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin: 16px 0 0;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 12px; color: var(--orange);
+  }
+
+  .api-banner input {
+    flex: 1;
+    background: transparent;
+    border: none; outline: none;
+    color: var(--text);
+    font-size: 12px;
+    font-family: var(--font-body);
+  }
+
+  .api-banner label { color: var(--muted); white-space: nowrap; }
+
+  .api-save {
+    background: var(--red);
+    border: none; border-radius: 6px;
+    padding: 4px 10px;
+    color: #fff; font-size: 11px;
+    cursor: pointer; white-space: nowrap;
+  }
+
+  /* ── ERROR ── */
+  .error-bubble {
+    background: rgba(232,56,13,0.08);
+    border: 1px solid rgba(232,56,13,0.2);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: rgba(232,56,13,0.9);
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">
+    <div class="brand-icon">T</div>
+    TaxGPT
+  </div>
+  <div class="nav-right">
+    <div class="status-pill">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Connecting...</span>
+    </div>
+    <select class="lang-select" id="langSelect">
+      <option value="en">English</option>
+      <option value="hi">हिंदी</option>
+      <option value="te">తెలుగు</option>
+      <option value="ta">தமிழ்</option>
+      <option value="kn">ಕನ್ನಡ</option>
+      <option value="ml">മലയാളം</option>
+      <option value="ur">اردو</option>
+    </select>
+    <span class="nav-badge">Beta · Taxilya</span>
+  </div>
+</nav>
+
+<div class="main">
+
+  <div class="api-banner">
+    <label>API URL:</label>
+    <input type="text" id="apiUrl" value="http://127.0.0.1:8000" placeholder="http://127.0.0.1:8000" />
+    <button class="api-save" onclick="saveApiUrl()">Save & Test</button>
+  </div>
+
+  <div id="welcome" class="welcome">
+    <div class="welcome-icon">🤖</div>
+    <h1>Ask me anything about tax</h1>
+    <p>TaxGPT answers questions about Indian Income Tax and GST, powered by the Income Tax Act 2025 and curated knowledge base.</p>
+    <div class="chips">
+      <span class="chip" onclick="askChip(this)">What is Section 80C?</span>
+      <span class="chip" onclick="askChip(this)">What is an assessee?</span>
+      <span class="chip" onclick="askChip(this)">New vs old tax regime</span>
+      <span class="chip" onclick="askChip(this)">What is previous year?</span>
+      <span class="chip" onclick="askChip(this)">ITR forms for salaried</span>
+      <span class="chip" onclick="askChip(this)">What is TDS?</span>
+    </div>
+  </div>
+
+  <div class="messages" id="messages" style="display:none"></div>
+
+  <div class="input-wrap">
+    <div class="input-box">
+      <textarea
+        id="input"
+        placeholder="Ask a tax question..."
+        rows="1"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+    <div class="input-footer">
+      Powered by <b>TaxGPT · Taxilya</b> · General information only, not personalised tax advice
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const isLocal = ['127.0.0.1','localhost',''].includes(window.location.hostname);
+  const defaultApiUrl = isLocal ? 'http://127.0.0.1:8000' : window.location.origin;
+  let API_URL = localStorage.getItem('taxgpt_api_url') || defaultApiUrl;
+  document.getElementById('apiUrl').value = API_URL;
+
+  // ── Status check ────────────────────────────────────────────────────────────
+  async function checkHealth() {
+    try {
+      const r = await fetch(`${API_URL}/health`, { signal: AbortSignal.timeout(3000) });
+      if (r.ok) {
+        document.getElementById('statusDot').style.background = '#4ade80';
+        document.getElementById('statusDot').style.boxShadow = '0 0 6px #4ade80';
+        document.getElementById('statusText').textContent = 'Online';
+      } else {
+        setOffline();
+      }
+    } catch {
+      setOffline();
+    }
+  }
+
+  function setOffline() {
+    document.getElementById('statusDot').style.background = '#f87171';
+    document.getElementById('statusDot').style.boxShadow = '0 0 6px #f87171';
+    document.getElementById('statusText').textContent = 'API Offline';
+  }
+
+  function saveApiUrl() {
+    API_URL = document.getElementById('apiUrl').value.trim().replace(/\/$/, '');
+    localStorage.setItem('taxgpt_api_url', API_URL);
+    checkHealth();
+  }
+
+  checkHealth();
+  setInterval(checkHealth, 10000);
+
+  // ── Message helpers ─────────────────────────────────────────────────────────
+  function showMessages() {
+    document.getElementById('welcome').style.display = 'none';
+    document.getElementById('messages').style.display = 'flex';
+  }
+
+  function addUserMessage(text) {
+    showMessages();
+    const msgs = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'msg user';
+    div.innerHTML = `
+      <div class="msg-av user">U</div>
+      <div class="msg-content">
+        <div class="msg-bubble user">${escHtml(text)}</div>
+      </div>`;
+    msgs.appendChild(div);
+    scrollBottom();
+  }
+
+  function addTyping() {
+    const msgs = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'msg'; div.id = 'typing';
+    div.innerHTML = `
+      <div class="msg-av bot">T</div>
+      <div class="msg-content">
+        <div class="typing-bubble">
+          <div class="td"></div><div class="td"></div><div class="td"></div>
+        </div>
+      </div>`;
+    msgs.appendChild(div);
+    scrollBottom();
+  }
+
+  function removeTyping() {
+    const t = document.getElementById('typing');
+    if (t) t.remove();
+  }
+
+  function addBotMessage(data) {
+    const msgs = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'msg';
+
+    let sourcesHtml = '';
+    if (data.citations && data.citations.length > 0) {
+      const rows = data.citations.map(c => {
+        const isMarkdown = (c.source || '').endsWith('.md');
+        const dotClass = isMarkdown ? 'md' : 'pdf';
+        const name = (c.source || '')
+          .replace(/\.(md|pdf)$/i, '')
+          .replace(/[-_]/g, ' ')
+          .replace(/\b\w/g, l => l.toUpperCase());
+        const section = c.section || '';
+        return `<div class="source-row">
+          <div class="sdot ${dotClass}"></div>
+          <span class="source-name">${escHtml(name)}</span>
+          <span class="source-pg">${escHtml(section)}</span>
+        </div>`;
+      }).join('');
+      sourcesHtml = `
+        <div class="sources">
+          <div class="sources-hdr">📚 Sources</div>
+          ${rows}
+        </div>`;
+    }
+
+    const warnHtml = data.escalation
+      ? `<div class="escalation-warn">⚠️ This involves personalised tax calculations. Consult a Chartered Accountant (CA) for specific advice.</div>`
+      : '';
+
+    const answerText = (data.answer || '').replace(/\n/g, '<br>');
+
+    div.innerHTML = `
+      <div class="msg-av bot">T</div>
+      <div class="msg-content">
+        <div class="msg-bubble bot">${answerText}</div>
+        ${sourcesHtml}
+        ${warnHtml}
+      </div>`;
+    msgs.appendChild(div);
+    scrollBottom();
+  }
+
+  function addErrorMessage(msg) {
+    const msgs = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'msg';
+    div.innerHTML = `
+      <div class="msg-av bot">T</div>
+      <div class="msg-content">
+        <div class="error-bubble">⚠️ ${escHtml(msg)}</div>
+      </div>`;
+    msgs.appendChild(div);
+    scrollBottom();
+  }
+
+  function scrollBottom() {
+    const msgs = document.getElementById('messages');
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function escHtml(s) {
+    return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ── Send message ────────────────────────────────────────────────────────────
+  async function sendMessage() {
+    const input = document.getElementById('input');
+    const question = input.value.trim();
+    if (!question) return;
+
+    input.value = '';
+    autoResize(input);
+    document.getElementById('sendBtn').disabled = true;
+
+    addUserMessage(question);
+    addTyping();
+
+    try {
+      const r = await fetch(`${API_URL}/ask`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question, k: 8 })
+      });
+
+      removeTyping();
+
+      if (!r.ok) {
+        addErrorMessage(`Server returned ${r.status}. Make sure the API is running.`);
+        return;
+      }
+
+      const data = await r.json();
+      addBotMessage(data);
+
+    } catch (err) {
+      removeTyping();
+      addErrorMessage(`Could not reach the API at ${API_URL}. Make sure it's running and check the URL above.`);
+    } finally {
+      document.getElementById('sendBtn').disabled = false;
+      input.focus();
+    }
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function askChip(el) {
+    document.getElementById('input').value = el.textContent;
+    sendMessage();
+  }
+</script>
+</body>
+</html>

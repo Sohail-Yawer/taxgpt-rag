@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+chromadb
+sentence-transformers
+langdetect
+a2wsgi
+waitress
+groq
+python-dotenv
+pydantic
